@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {# Shared navigation changes based on authentication state. #}
+    <header class="site-header">
+        <a class="brand" href="{% url 'dashboard' %}">Expense Tracker</a>
+        <nav>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'expenses' %}">Expenses</a>
+                <a href="{% url 'categories' %}">Categories</a>
+                <span class="welcome">Hi, {{ user.username }}</span>
+                <form class="inline-form" action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="nav-button" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="container">
+        {# Django messages are rendered on every page that extends this base. #}
+        {% if messages %}
+            {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {# JavaScript API pages read this hidden token for CSRF-protected writes. #}
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Log in | Expense Tracker{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <h1>Welcome back</h1>
+    <p>Log in to manage your expenses.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit">Log in</button>
+    </form>
+    <p>New here? <a href="{% url 'register' %}">Create an account</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/password-toggle.js' %}" defer></script>{% endblock %}

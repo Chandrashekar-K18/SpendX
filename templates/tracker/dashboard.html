@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Expense Tracker{% endblock %}
+{% block content %}
+{# Dashboard totals are calculated by the Django view and rendered here. #}
+<div class="page-heading">
+    <div><h1>Your dashboard</h1><p>A simple overview of your spending.</p></div>
+    <a class="button-link" href="{% url 'expenses' %}">Add an expense</a>
+</div>
+<section class="stats">
+    <article class="stat-card"><span>All-time spending</span><strong>${{ total|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span>This month's spending</span><strong>${{ month_total|floatformat:2 }}</strong></article>
+</section>
+<section class="panel">
+    <h2>Latest expenses</h2>
+    {% if recent_expenses %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead>
+            <tbody>
+                {% for expense in recent_expenses %}
+                <tr>
+                    <td>{{ expense.title }}</td><td>{{ expense.category.name }}</td>
+                    <td>{{ expense.date|date:"M j, Y" }}</td><td>${{ expense.amount|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No expenses yet. Add your first expense to get started.</p>
+    {% endif %}
+</section>
+{% endblock %}

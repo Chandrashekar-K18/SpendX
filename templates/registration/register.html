@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Register | Expense Tracker{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <h1>Create your account</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Register</button>
+    </form>
+    <p>Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/password-toggle.js' %}" defer></script>{% endblock %}

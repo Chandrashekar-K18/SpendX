@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Categories | Expense Tracker{% endblock %}
+{% block content %}
+{# Category rows are populated by categories.js through the REST API. #}
+<div class="page-heading"><div><h1>Categories</h1><p>Organize your expenses into groups.</p></div></div>
+<section class="panel">
+    <h2>Add a category</h2>
+    <form id="category-form" class="category-form">
+        <label class="grow">Category name<input id="category-name" maxlength="100" required placeholder="For example, Food"></label>
+        <button type="submit">Add category</button>
+    </form>
+    <p id="category-message" class="message" aria-live="polite"></p>
+</section>
+<section class="panel">
+    <h2>Your categories</h2>
+    <p class="muted">Categories with expenses cannot be deleted. Delete or reassign those expenses first.</p>
+    <ul id="category-list" class="category-list"></ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/categories.js' %}" defer></script>{% endblock %}

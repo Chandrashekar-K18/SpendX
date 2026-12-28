@@ -1,0 +1,78 @@
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1c2834;
+    background: #f4f7fb;
+    font-synthesis: none;
+}
+
+/* Global layout and shared navigation */
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #126b57; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px max(5vw, 20px); background: #fff; border-bottom: 1px solid #e3e9ee; }
+.brand { color: #163c37; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+nav a, .nav-button { color: #344453; text-decoration: none; font: inherit; }
+.welcome { color: #687786; }
+.inline-form { display: inline; }
+.nav-button { border: 0; background: none; padding: 0; cursor: pointer; }
+.container { width: min(1050px, 92%); margin: 36px auto; }
+
+/* Page headings, summary cards, and reusable panels */
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 6px; font-size: 1.8rem; }
+h2 { font-size: 1.2rem; }
+.page-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.page-heading p, .muted { color: #6d7a87; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 24px 0; }
+.stat-card, .panel, .auth-card { background: white; border: 1px solid #e3e9ee; border-radius: 10px; padding: 22px; box-shadow: 0 3px 12px #253b4b0a; }
+.stat-card span { display: block; color: #687786; margin-bottom: 12px; }
+.stat-card strong { color: #126b57; font-size: 1.8rem; }
+.panel { margin-bottom: 20px; }
+
+/* Shared controls and form layout */
+button, .button-link { border: 0; border-radius: 6px; padding: 10px 15px; background: #16765f; color: white; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
+button:hover, .button-link:hover { background: #105b49; }
+button.secondary { background: #e9eef2; color: #344453; }
+button.danger { background: #a53d3d; }
+.data-form { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 14px; align-items: end; }
+label { display: grid; gap: 6px; color: #455563; font-size: .92rem; }
+input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5dc; border-radius: 5px; background: white; color: #1c2834; font: inherit; }
+textarea { resize: vertical; }
+.wide { grid-column: span 2; }
+.form-actions { display: flex; gap: 8px; }
+.hidden { display: none; }
+.message { min-height: 1.2em; margin: 12px 0 0; color: #a53d3d; }
+.message.success { color: #126b57; }
+.filters, .category-form { display: flex; align-items: end; gap: 10px; }
+.filters label { min-width: 150px; }
+
+/* Expense/category lists and responsive table containers */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 10px; border-bottom: 1px solid #edf0f2; text-align: left; }
+th { color: #687786; font-size: .85rem; }
+td.actions { white-space: nowrap; }
+td.actions button { margin-right: 5px; padding: 7px 10px; }
+.category-list { list-style: none; margin: 0; padding: 0; }
+.category-list li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #edf0f2; }
+.grow { flex: 1; }
+.auth-card { max-width: 480px; margin: 45px auto; }
+.auth-card form p { margin-bottom: 14px; }
+.auth-card ul { color: #687786; font-size: .9rem; }
+.auth-card input { margin-top: 3px; }
+.auth-password-control { position: relative; display: flex; align-items: center; }
+.auth-password-control input { padding-right: 46px; }
+.auth-password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; padding: 6px; border: 0; background: transparent; color: #526270; }
+.auth-password-toggle:hover { background: #eef3f5; color: #126b57; }
+.auth-password-toggle:focus-visible { outline: 2px solid #16765f; outline-offset: 1px; }
+.auth-password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.notice { padding: 12px; background: #e6f4ee; border-radius: 6px; }
+
+/* Reflow dashboard and form layouts on narrow screens. */
+@media (max-width: 720px) {
+    .site-header, .page-heading, .section-heading { align-items: flex-start; flex-direction: column; }
+    .data-form { grid-template-columns: 1fr 1fr; }
+    .filters { flex-wrap: wrap; }
+    .wide { grid-column: span 2; }
+}
