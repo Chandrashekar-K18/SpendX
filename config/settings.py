@@ -1,4 +1,4 @@
-"""Settings for the beginner Expense Tracker project."""
+"""Settings for the SpendX expense tracker project."""
 import os
 from pathlib import Path
 
