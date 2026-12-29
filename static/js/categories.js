@@ -41,6 +41,19 @@ async function loadCategories() {
             remove.type = "button";
             remove.className = "danger";
             remove.textContent = "Delete";
+            const rename = document.createElement("button");
+            rename.type = "button";
+            rename.className = "secondary";
+            rename.textContent = "Rename";
+            rename.addEventListener("click", async () => {
+                const nextName = window.prompt("New category name:", category.name);
+                if (nextName === null || !nextName.trim()) return;
+                try {
+                    await categoryRequest(`/api/categories/${category.id}/`, { method: "PATCH", body: JSON.stringify({ name: nextName.trim() }) });
+                    setCategoryMessage("Category renamed.", true);
+                    await loadCategories();
+                } catch (error) { setCategoryMessage(error.message); }
+            });
             remove.addEventListener("click", async () => {
                 if (!window.confirm(`Delete category "${category.name}"?`)) return;
                 try {
@@ -48,10 +61,23 @@ async function loadCategories() {
                     setCategoryMessage("Category deleted.", true);
                     await loadCategories();
                 } catch (error) {
-                    setCategoryMessage(error.message);
+                    if (category.expenses_count > 0) {
+                        const alternatives = categories.filter((item) => item.id !== category.id);
+                        if (!alternatives.length) {
+                            setCategoryMessage("Add another category before reassigning these expenses.");
+                            return;
+                        }
+                        const target = window.prompt(`This category has ${category.expenses_count} expense(s). Enter the ID of the category to reassign them to:\n${alternatives.map((item) => `${item.id}: ${item.name}`).join("\n")}`);
+                        if (!target) return;
+                        try {
+                            await categoryRequest(`/api/categories/${category.id}/reassign_and_delete/`, { method: "POST", body: JSON.stringify({ target_category: target }) });
+                            setCategoryMessage("Expenses reassigned and category deleted.", true);
+                            await loadCategories();
+                        } catch (reassignError) { setCategoryMessage(reassignError.message); }
+                    } else setCategoryMessage(error.message);
                 }
             });
-            row.append(name, remove);
+            row.append(name, rename, remove);
             categoryList.append(row);
         });
         if (!categories.length) {

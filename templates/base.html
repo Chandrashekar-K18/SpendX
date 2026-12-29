@@ -5,37 +5,40 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}SpendX{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
-    {# Shared navigation changes based on authentication state. #}
-    <header class="site-header">
-        <a class="brand" href="{% url 'dashboard' %}">SpendX</a>
-        <nav>
-            {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}">Dashboard</a>
-                <a href="{% url 'expenses' %}">Expenses</a>
-                <a href="{% url 'categories' %}">Categories</a>
-                <span class="welcome">Hi, {{ user.username }}</span>
-                <form class="inline-form" action="{% url 'logout' %}" method="post">
+<body class="{% if user.is_authenticated %}app-shell{% else %}auth-shell{% endif %}">
+    {% if user.is_authenticated %}
+    <div class="app-frame">
+        <aside class="sidebar" aria-label="Main navigation">
+            <a class="sidebar-brand" href="{% url 'dashboard' %}"><img src="{% static 'images/logo.png' %}" alt="SpendX expense tracker"></a>
+            <nav class="sidebar-nav">
+                <a class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+                <a class="{% if request.resolver_match.url_name == 'expenses' %}is-active{% endif %}" href="{% url 'expenses' %}">Expenses</a>
+                <a class="{% if request.resolver_match.url_name == 'categories' %}is-active{% endif %}" href="{% url 'categories' %}">Categories</a>
+                <a class="{% if request.resolver_match.url_name == 'account_settings' %}is-active{% endif %}" href="{% url 'account_settings' %}">Account</a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-username">{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post">
                     {% csrf_token %}
-                    <button class="nav-button" type="submit">Log out</button>
+                    <button class="sidebar-logout" type="submit">Log out</button>
                 </form>
-            {% else %}
-                <a href="{% url 'login' %}">Log in</a>
-                <a href="{% url 'register' %}">Register</a>
-            {% endif %}
-        </nav>
-    </header>
-    <main class="container">
-        {# Django messages are rendered on every page that extends this base. #}
-        {% if messages %}
-            {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
-        {% endif %}
+            </div>
+        </aside>
+        <div class="app-content">
+    {% endif %}
+    <main class="{% if user.is_authenticated %}container{% else %}auth-main{% endif %}">
+        {% if messages %}{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}{% endif %}
         {% block content %}{% endblock %}
     </main>
+    {% if user.is_authenticated %}</div></div>{% endif %}
     {# JavaScript API pages read this hidden token for CSRF-protected writes. #}
     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <script src="{% static 'js/currency.js' %}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

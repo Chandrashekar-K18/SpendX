@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Account | SpendX{% endblock %}
+{% block content %}
+<div class="account-page">
+<div class="page-heading"><div><h1>Account settings</h1><p>Manage your recovery email, currency and account.</p></div></div>
+<section class="panel account-settings-card">
+    <h2>Recovery email and default currency</h2>
+    <p>Your default currency applies only to new expenses and budgets. Existing records are unchanged.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" name="action" value="settings">Save settings</button></form>
+    <p><a href="{% url 'password_reset' %}">Reset password</a></p>
+</section>
+<section class="panel account-delete-card">
+    <h2>Delete account</h2>
+    <p>Deleting your account permanently deletes its expenses, categories, and budgets.</p>
+    <form method="post" onsubmit="return confirm('Permanently delete your account and all associated data?');">{% csrf_token %}<button class="danger" type="submit" name="action" value="delete">Delete account</button></form>
+</section>
+</div>
+{% endblock %}

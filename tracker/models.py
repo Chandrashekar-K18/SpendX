@@ -4,6 +4,9 @@ from django.core.validators import MinValueValidator
 from decimal import Decimal
 
 
+CURRENCY_CHOICES = [("INR", "Indian Rupee (INR)"), ("USD", "US Dollar (USD)"), ("EUR", "Euro (EUR)")]
+
+
 class Category(models.Model):
     # Categories belong to one account so two users can reuse the same name.
     user = models.ForeignKey(
@@ -48,6 +51,7 @@ class Expense(models.Model):
         # calculations.
         validators=[MinValueValidator(Decimal("0.01"))],
     )
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="INR")
     date = models.DateField()
     note = models.TextField(blank=True)
 
@@ -55,4 +59,23 @@ class Expense(models.Model):
         ordering = ["-date", "-id"]
 
     def __str__(self):
-        return f"{self.title} - {self.amount}"
+        return f"{self.title} - {self.amount} {self.currency}"
+
+
+class MonthlyBudget(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="monthly_budgets")
+    month = models.DateField(help_text="First day of the budget month")
+    amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="INR")
+
+    class Meta:
+        ordering = ["-month"]
+        constraints = [models.UniqueConstraint(fields=["user", "month", "currency"], name="unique_monthly_budget_per_user_month_currency")]
+
+    def __str__(self):
+        return f"{self.user} - {self.month:%Y-%m}: {self.amount} {self.currency}"
+
+
+class UserPreference(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="spendx_preferences")
+    default_currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="INR")

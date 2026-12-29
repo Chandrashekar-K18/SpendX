@@ -1,33 +1,65 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dashboard | SpendX{% endblock %}
 {% block content %}
-{# Dashboard totals are calculated by the Django view and rendered here. #}
-<div class="page-heading">
+<div class="page-heading dashboard-heading">
     <div><h1>Your dashboard</h1><p>A simple overview of your spending.</p></div>
-    <a class="button-link" href="{% url 'expenses' %}">Add an expense</a>
-</div>
-<section class="stats">
-    <article class="stat-card"><span>All-time spending</span><strong>${{ total|floatformat:2 }}</strong></article>
-    <article class="stat-card"><span>This month's spending</span><strong>${{ month_total|floatformat:2 }}</strong></article>
-</section>
-<section class="panel">
-    <h2>Latest expenses</h2>
-    {% if recent_expenses %}
-    <div class="table-wrap">
-        <table>
-            <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead>
-            <tbody>
-                {% for expense in recent_expenses %}
-                <tr>
-                    <td>{{ expense.title }}</td><td>{{ expense.category.name }}</td>
-                    <td>{{ expense.date|date:"M j, Y" }}</td><td>${{ expense.amount|floatformat:2 }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="dashboard-tools">
+        <form method="get" class="month-picker"><label class="visually-hidden" for="overview-month">Overview month</label><input id="overview-month" type="month" name="month" value="{{ selected_month }}"><button class="secondary" type="submit">Show month</button></form>
+        <a class="button-link" href="{% url 'expenses' %}">+ Add expense</a>
     </div>
-    {% else %}
-    <p class="muted">No expenses yet. Add your first expense to get started.</p>
-    {% endif %}
+</div>
+<section class="stats dashboard-stats" aria-label="Spending summary">
+    <article class="stat-card stat-card-highlight"><span>Spent in {{ selected_month }}</span>
+        <div class="stat-values">{% for row in month_totals %}<p><strong data-money data-amount="{{ row.total }}" data-currency="{{ row.currency }}"></strong><small>{{ row.currency }}</small></p>{% empty %}<p><strong data-money data-amount="0" data-currency="{{ default_currency }}"></strong><small>{{ default_currency }}</small></p>{% endfor %}</div>
+    </article>
+    <article class="stat-card"><span>Budget remaining</span>
+        <div class="stat-values">{% for row in budget_rows %}<p><strong data-money data-amount="{{ row.remaining }}" data-currency="{{ row.budget.currency }}"></strong><small>{{ row.budget.currency }}</small></p>{% empty %}<p class="muted stat-empty">Set a monthly budget to track what remains.</p>{% endfor %}</div>
+    </article>
+    <article class="stat-card"><span>All-time spending</span>
+        <div class="stat-values">{% for row in all_time_totals %}<p><strong data-money data-amount="{{ row.total }}" data-currency="{{ row.currency }}"></strong><small>{{ row.currency }}</small></p>{% empty %}<p><strong data-money data-amount="0" data-currency="{{ default_currency }}"></strong><small>{{ default_currency }}</small></p>{% endfor %}</div>
+    </article>
 </section>
+<div class="dashboard-grid dashboard-middle">
+    <section class="panel budget-panel">
+        <div class="panel-heading"><h2>Monthly budget</h2><span class="muted">{{ selected_month }}</span></div>
+        {% for row in budget_rows %}
+        <div class="budget-summary">
+            <div class="budget-summary-line"><span><strong data-money data-amount="{{ row.spent }}" data-currency="{{ row.budget.currency }}"></strong> of <strong data-money data-amount="{{ row.budget.amount }}" data-currency="{{ row.budget.currency }}"></strong> used</span><span class="budget-{{ row.status }}">{{ row.percent_used }}% · {% if row.status == "over" %}Over budget{% elif row.status == "near" %}Near budget{% else %}Within budget{% endif %}</span></div>
+            <div class="progress-track" role="progressbar" aria-label="{{ row.budget.currency }} budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.bar_percent }}"><span style="width: {{ row.bar_percent }}%"></span></div>
+        </div>
+        {% empty %}<p class="muted">Set a limit for each currency you use.</p>{% endfor %}
+        <form id="budget-form" class="budget-form" data-month="{{ selected_month }}">
+            <label>Currency<select id="budget-currency"><option value="INR" {% if default_currency == "INR" %}selected{% endif %}>INR</option><option value="USD" {% if default_currency == "USD" %}selected{% endif %}>USD</option><option value="EUR" {% if default_currency == "EUR" %}selected{% endif %}>EUR</option></select></label>
+            <label class="grow">Limit for {{ selected_month }}<input id="budget-amount" type="number" min="0.01" step="0.01" required></label>
+            <button type="submit">Save budget</button>
+        </form>
+    </section>
+    <section class="panel category-totals-panel">
+        <div class="panel-heading"><h2>Category totals</h2><span class="muted">{{ selected_month }}</span></div>
+        {% if category_totals %}
+        <div class="category-total-list">{% for row in category_totals %}
+            <div class="category-total"><div class="category-total-line"><strong>{{ row.category__name }}</strong><strong data-money data-amount="{{ row.total }}" data-currency="{{ row.currency }}"></strong></div><div class="progress-track"><span style="width: {{ row.share_percent }}%"></span></div><small>{{ row.share_percent }}% of {{ row.currency }} spending</small></div>
+        {% endfor %}</div>
+        {% else %}<p class="muted">No spending for this month.</p>{% endif %}
+    </section>
+</div>
+<div class="dashboard-grid dashboard-lower">
+    <section class="panel trend-panel">
+        <div class="panel-heading"><h2>Monthly trend</h2><div class="trend-tabs" role="tablist" aria-label="Trend currency">
+            {% for code, rows in monthly_trend.items %}<button type="button" class="trend-tab{% if forloop.first %} is-active{% endif %}" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-trend-tab="{{ code }}">{{ code }}</button>{% endfor %}
+        </div></div>
+        {% for code, rows in monthly_trend.items %}<div class="trend-chart" role="tabpanel" data-trend-panel="{{ code }}" {% if not forloop.first %}hidden{% endif %}>
+            {% for row in rows %}<div class="trend-column"><span class="trend-value" data-money data-amount="{{ row.total }}" data-currency="{{ code }}"></span><div class="trend-track"><span class="trend-bar" style="height: {{ row.height }}%"></span></div><small>{{ row.label }}</small></div>{% endfor %}
+        </div>{% endfor %}
+    </section>
+    <section class="panel latest-panel">
+        <h2>Latest expenses</h2>
+        {% if recent_expenses %}<div class="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead>
+            <tbody>{% for expense in recent_expenses %}<tr><td>{{ expense.title }}</td><td><span class="category-pill">{{ expense.category.name }}</span></td><td>{{ expense.date|date:"M j, Y" }}</td><td class="amount-cell" data-money data-amount="{{ expense.amount }}" data-currency="{{ expense.currency }}"></td></tr>{% endfor %}</tbody>
+        </table></div>{% else %}<p class="muted">No expenses yet. Add your first expense to get started.</p>{% endif %}
+    </section>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}

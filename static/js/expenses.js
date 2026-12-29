@@ -39,10 +39,20 @@ async function loadExpenses() {
     listMessage.textContent = "";
     const parameters = new URLSearchParams();
     const category = document.getElementById("filter-category").value;
+    const currency = document.getElementById("filter-currency").value;
     const month = document.getElementById("filter-month").value;
+    const search = document.getElementById("filter-search").value.trim();
+    const start = document.getElementById("filter-start").value;
+    const end = document.getElementById("filter-end").value;
+    const ordering = document.getElementById("filter-order").value;
     // URLSearchParams encodes filter values safely for the API query string.
     if (category) parameters.set("category", category);
+    if (currency) parameters.set("currency", currency);
     if (month) parameters.set("month", month);
+    if (search) parameters.set("search", search);
+    if (start) parameters.set("start_date", start);
+    if (end) parameters.set("end_date", end);
+    parameters.set("ordering", ordering);
     try {
         const expenses = await apiRequest(`/api/expenses/?${parameters.toString()}`);
         if (!expenses.length) {
@@ -53,12 +63,13 @@ async function loadExpenses() {
         expenseList.innerHTML = `<table><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th><th>Note</th><th></th></tr></thead><tbody>${
             expenses.map((item) => `<tr>
                 <td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.category_name)}</td>
-                <td>${escapeHtml(item.date)}</td><td>$${escapeHtml(Number(item.amount).toFixed(2))}</td>
+                <td>${escapeHtml(item.date)}</td><td><span data-money data-amount="${escapeHtml(item.amount)}" data-currency="${escapeHtml(item.currency || "INR")}"></span> (${escapeHtml(item.currency || "INR")})</td>
                 <td>${escapeHtml(item.note)}</td>
                 <td class="actions"><button type="button" data-edit="${item.id}">Edit</button>
                 <button type="button" class="danger" data-delete="${item.id}">Delete</button></td>
             </tr>`).join("")
         }</tbody></table>`;
+        renderMoneyElements(expenseList);
     } catch (error) {
         showMessage(listMessage, error.message);
     }
@@ -80,6 +91,7 @@ expenseForm.addEventListener("submit", async (event) => {
     const data = {
         title: document.getElementById("title").value.trim(),
         amount: document.getElementById("amount").value,
+        currency: document.getElementById("currency").value,
         category: document.getElementById("category").value,
         date: document.getElementById("date").value,
         note: document.getElementById("note").value
@@ -107,6 +119,7 @@ expenseList.addEventListener("click", async (event) => {
             document.getElementById("expense-id").value = item.id;
             document.getElementById("title").value = item.title;
             document.getElementById("amount").value = item.amount;
+            document.getElementById("currency").value = item.currency || "INR";
             document.getElementById("category").value = item.category;
             document.getElementById("date").value = item.date;
             document.getElementById("note").value = item.note;
@@ -130,10 +143,25 @@ expenseList.addEventListener("click", async (event) => {
 
 document.getElementById("cancel-edit").addEventListener("click", resetForm);
 document.getElementById("filter-category").addEventListener("change", loadExpenses);
+document.getElementById("filter-currency").addEventListener("change", loadExpenses);
 document.getElementById("filter-month").addEventListener("change", loadExpenses);
+document.getElementById("filter-start").addEventListener("change", loadExpenses);
+document.getElementById("filter-end").addEventListener("change", loadExpenses);
+document.getElementById("filter-order").addEventListener("change", loadExpenses);
+document.getElementById("apply-filters").addEventListener("click", loadExpenses);
+let searchTimer;
+document.getElementById("filter-search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadExpenses, 250);
+});
 document.getElementById("clear-filters").addEventListener("click", () => {
     document.getElementById("filter-category").value = "";
+    document.getElementById("filter-currency").value = "";
     document.getElementById("filter-month").value = "";
+    document.getElementById("filter-search").value = "";
+    document.getElementById("filter-start").value = "";
+    document.getElementById("filter-end").value = "";
+    document.getElementById("filter-order").value = "-date";
     loadExpenses();
 });
 loadExpenses();
