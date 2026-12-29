@@ -2,14 +2,23 @@
 {% load static %}
 {% block title %}Register | SpendX{% endblock %}
 {% block content %}
-<section class="auth-card">
-    <h1>Create your account</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Register</button>
-    </form>
-    <p>Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+<section class="login-layout" aria-label="Create a SpendX account">
+    <div class="auth-brand-panel">
+        <a class="auth-logo" href="{% url 'login' %}"><img src="{% static 'images/logo.png' %}" alt="SpendX"></a>
+        <div class="auth-brand-copy">
+            <h2>Track every rupee.<br><span>Spend smarter.</span></h2>
+            <p>Expenses, budgets and reports in one place.</p>
+        </div>
+    </div>
+    <section class="auth-card login-card register-card">
+        <div class="login-heading"><h1>Create your account</h1><p>Start tracking your spending.</p></div>
+        <form method="post" class="login-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Register</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+    </section>
 </section>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/password-toggle.js' %}" defer></script>{% endblock %}

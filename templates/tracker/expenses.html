@@ -10,6 +10,7 @@
         <input type="hidden" id="expense-id">
         <label>Title<input id="title" maxlength="200" required></label>
         <label>Amount<input id="amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Currency<select id="currency" required><option value="INR" {% if default_currency == "INR" %}selected{% endif %}>INR - Indian Rupee</option><option value="USD" {% if default_currency == "USD" %}selected{% endif %}>USD - US Dollar</option><option value="EUR" {% if default_currency == "EUR" %}selected{% endif %}>EUR - Euro</option></select></label>
         <label>Category
             <select id="category" required>
                 <option value="">Choose a category</option>
@@ -25,16 +26,22 @@
 <section class="panel">
     {# The expense table is loaded and updated by expenses.js through the API. #}
     <div class="section-heading"><h2>Your expenses</h2>
-        <div class="filters">
+        <div class="export-actions"><a class="button-link button-outline" href="{% url 'export_expenses' %}">Export CSV</a><a class="button-link button-outline" href="{% url 'export_expenses_xlsx' %}">Export Excel</a></div>
+    </div>
+        <div class="filters expense-filters">
+            <label>Search<input id="filter-search" type="search" placeholder="Title or note"></label>
             <label>Category
                 <select id="filter-category"><option value="">All categories</option>
                     {% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}
                 </select>
             </label>
+            <label>Currency<select id="filter-currency"><option value="">All currencies</option><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
             <label>Month<input id="filter-month" type="month"></label>
-            <button type="button" class="secondary" id="clear-filters">Clear</button>
+            <label>From<input id="filter-start" type="date"></label>
+            <label>To<input id="filter-end" type="date"></label>
+            <label>Sort<select id="filter-order"><option value="-date">Newest date</option><option value="date">Oldest date</option><option value="-amount">Highest amount</option><option value="amount">Lowest amount</option></select></label>
+            <div class="filter-actions"><button type="button" class="secondary" id="apply-filters">Apply filters</button><button type="button" class="secondary" id="clear-filters">Clear</button></div>
         </div>
-    </div>
     <p id="list-message" class="message" aria-live="polite"></p>
     <div id="expense-list" class="table-wrap"></div>
 </section>
