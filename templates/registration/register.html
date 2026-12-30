@@ -2,12 +2,12 @@
 {% load static %}
 {% block title %}Register | SpendX{% endblock %}
 {% block content %}
-<section class="login-layout" aria-label="Create a SpendX account">
+<section class="login-layout register-layout" aria-label="Create a SpendX account">
     <div class="auth-brand-panel">
         <a class="auth-logo" href="{% url 'login' %}"><img src="{% static 'images/logo.png' %}" alt="SpendX"></a>
         <div class="auth-brand-copy">
-            <h2>Track every rupee.<br><span>Spend smarter.</span></h2>
-            <p>Expenses, budgets and reports in one place.</p>
+            <h2>Track spending.<br><span>Spend smarter.</span></h2>
+            <p>Expenses and budgets in one place.</p>
         </div>
     </div>
     <section class="auth-card login-card register-card">
@@ -15,6 +15,7 @@
         <form method="post" class="login-form">
             {% csrf_token %}
             {{ form.as_p }}
+            <p class="register-note">Use a unique username and an 8+ character password.</p>
             <button type="submit">Register</button>
         </form>
         <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a>.</p>

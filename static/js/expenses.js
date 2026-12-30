@@ -5,6 +5,18 @@ const expenseMessage = document.getElementById("form-message");
 const listMessage = document.getElementById("list-message");
 const expenseList = document.getElementById("expense-list");
 
+function setBusy(button, busy, busyLabel) {
+    if (!button) return;
+    if (busy) {
+        button.dataset.idleLabel = button.textContent;
+        button.textContent = busyLabel;
+        button.disabled = true;
+    } else {
+        button.textContent = button.dataset.idleLabel || button.textContent;
+        button.disabled = false;
+    }
+}
+
 function showMessage(element, message, success = false) {
     element.textContent = message;
     element.classList.toggle("success", success);
@@ -87,6 +99,7 @@ function resetForm() {
 expenseForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const id = document.getElementById("expense-id").value;
+    const saveButton = document.getElementById("save-button");
     // A hidden expense ID selects update mode; otherwise this creates a row.
     const data = {
         title: document.getElementById("title").value.trim(),
@@ -97,6 +110,7 @@ expenseForm.addEventListener("submit", async (event) => {
         note: document.getElementById("note").value
     };
     try {
+        setBusy(saveButton, true, id ? "Updating…" : "Saving…");
         await apiRequest(id ? `/api/expenses/${id}/` : "/api/expenses/", {
             method: id ? "PUT" : "POST", body: JSON.stringify(data)
         });
@@ -105,6 +119,8 @@ expenseForm.addEventListener("submit", async (event) => {
         await loadExpenses();
     } catch (error) {
         showMessage(expenseMessage, error.message);
+    } finally {
+        setBusy(saveButton, false);
     }
 });
 
