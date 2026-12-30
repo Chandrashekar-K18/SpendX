@@ -77,7 +77,10 @@ async function loadCategories() {
                     } else setCategoryMessage(error.message);
                 }
             });
-            row.append(name, rename, remove);
+            const actions = document.createElement("div");
+            actions.className = "category-actions";
+            actions.append(rename, remove);
+            row.append(name, actions);
             categoryList.append(row);
         });
         if (!categories.length) {
